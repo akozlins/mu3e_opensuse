@@ -12,7 +12,7 @@ init :
 	sudo zypper install --no-confirm \
 	    eigen3-devel liblz4-devel libcurl-devel fmt-devel gtkmm3-devel
 	sudo zypper install --no-confirm \
-	    libnsl1
+	    libnsl-stub1
 	# gcc16
 	sudo zypper install --no-confirm gcc16-c++
 	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-16 160
@@ -20,7 +20,7 @@ init :
 	sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc 10
 	sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++ 10
 
-GEANT4_TAG := v11.1.2
+GEANT4_TAG := v11.3.2
 
 .PHONY : geant4-prepare
 geant4/.git/config :
@@ -35,8 +35,10 @@ geant4-make : geant4/.git/config
 	cmake \
 	    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	    -DCMAKE_INSTALL_PREFIX=/opt/geant4-$(GEANT4_TAG) \
+	    -DCMAKE_CXX_STANDARD=20 \
+	    -DLLVM_CXX_STD=c++20 \
 	    -DGEANT4_INSTALL_DATA=ON \
-	    -DGEANT4_USE_OPENGL_X11=ON \
+	    -DGEANT4_USE_OPENGL_X11=OFF \
 	    -DGEANT4_USE_QT=ON \
 	    -G Ninja \
 	    ..
@@ -47,7 +49,7 @@ geant4-install :
 	sudo ninja install
 	sudo ln -sf -T geant4-$(GEANT4_TAG) /opt/geant4
 
-ROOT_TAG := v6-36-04
+ROOT_TAG := v6-40-04
 
 root/.git/config :
 	sudo zypper install --no-confirm \
@@ -60,9 +62,10 @@ root-make : root/.git/config
 	cmake \
 	    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	    -DCMAKE_INSTALL_PREFIX=/opt/root-$(ROOT_TAG) \
-	    -DCMAKE_CXX_STANDARD=17 \
-	    -DLLVM_CXX_STD=c++17 \
+	    -DCMAKE_CXX_STANDARD=20 \
+	    -DLLVM_CXX_STD=c++20 \
 	    -Ddavix=OFF -Dvdt=OFF -Dxrootd=OFF \
+	    -Dbuiltin_gif=ON \
 	    -G Ninja \
 	    ..
 	ninja
