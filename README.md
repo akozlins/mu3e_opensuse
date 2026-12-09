@@ -47,29 +47,45 @@ sudo usermod -a -G video "$USER"
 sudo zypper remove '*nvidia*' 'cuda-*' cuda
 # install nvidia drivers
 sudo zypper refresh
-sudo zypper in nvidia-open-driver-G06-signed-cuda-kmp-default
-nvidia_version=$(rpm -qa --queryformat '%{VERSION}\n' nvidia-open-driver-G06-signed-cuda-kmp-default | cut -d "_" -f1 | sort -u | tail -n 1)
-sudo zypper in "nvidia-compute-utils-G06==${nvidia_version}" "nvidia-persistenced==${nvidia_version}" "nvidia-video-G06==${nvidia_version}"
+sudo zypper in nvidia-open-driver-G07-signed-kmp-default
+nvidia_version=$(rpm -qa --queryformat '%{VERSION}\n' nvidia-open-driver-G07-signed-kmp-default | cut -d "_" -f1 | sort -u | tail -n 1)
+sudo zypper in "nvidia-compute-utils-G07==${nvidia_version}" "nvidia-persistenced==${nvidia_version}" "nvidia-video-G07==${nvidia_version}"
 sudo zypper in cuda-toolkit-13
 # check versions
 zypper search --details --installed-only nvidia
+sudo dracut -f --regenerate-all
 
 sudo zypper addrepo https://download.opensuse.org/repositories/electronics/15.6 electronics
 sudo zypper in ghdl gtkwave
 
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+sudo tee /etc/systemd/logind.conf.d/suspend.conf <<EOF
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+HandleSuspendKey=ignore
+HandleHibernateKey=ignore
+IdleAction=ignore
+EOF
 ```
 
 ## opensuse 16
 
 ```
 # upgrade from 15.6 to 16
+sudo zypper remove '*nvidia*' 'cuda-*' cuda
 sudo zypper in opensuse-migration-tool
+sudo opensuse-migration-tool
+# select 16.1, keep cuda repo, select selinux and ia32
+sudo zypper mr -d NVIDIA:repo-non-free
+sudo zypper mr -e cuda-opensuse15-x86_64
 
 # ia32
 sudo zypper in grub2-compat-ia32 libXft2-32bit libgcc_s1-32bit
 sudo /usr/sbin/update-bootloader --add-option "ia32_emulation=1"
 sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+
+
 ```
 
 ## vscode
