@@ -5,27 +5,34 @@ SHELL := /bin/bash
 .SHELLFLAGS := -euf -c
 
 init :
+	# gcc15
+	sudo zypper install --no-confirm gcc15-c++
+	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-15 150
+	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-15 150
+	sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc 10
+	sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++ 10
+	# tools
 	sudo zypper install --no-confirm \
-	    git patch cmake gcc-c++ ninja
+	    cmake fzf git gitk htop make mc ninja patch ripgrep tmux zsh \
+	# libs
 	sudo zypper install --no-confirm \
 	    'xorg-*-devel' 'libboost_*1_86_0-devel' 'libQt5*-devel'
 	sudo zypper install --no-confirm \
 	    eigen3-devel liblz4-devel libcurl-devel fmt-devel gtkmm3-devel
 	sudo zypper install --no-confirm \
 	    libnsl-stub1
-	# gcc16
-	sudo zypper install --no-confirm gcc16-c++
-	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-16 160
-	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-16 160
-	sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc 10
-	sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++ 10
+	# - geant4
+	sudo zypper install --no-confirm \
+	    libexpat-devel libqt5-creator libXmu-devel
+	# - root
+	sudo zypper install --no-confirm \
+	    libX11-devel libXpm-devel libXft-devel libXext-devel libopenssl-devel libpng16-devel libxml2-devel
+
 
 GEANT4_TAG := v11.3.2
 
 .PHONY : geant4-prepare
 geant4/.git/config :
-	sudo zypper install --no-confirm \
-	    libexpat-devel libqt5-creator libXmu-devel
 	git clone https://gitlab.cern.ch/geant4/geant4 --branch $(GEANT4_TAG)
 
 .PHONY : geant4-make
@@ -52,8 +59,6 @@ geant4-install :
 ROOT_TAG := v6-40-04
 
 root/.git/config :
-	sudo zypper install --no-confirm \
-	    libX11-devel libXpm-devel libXft-devel libXext-devel libopenssl-devel libpng16-devel libxml2-devel
 	git clone https://github.com/root-project/root --branch $(ROOT_TAG)
 
 root-make : root/.git/config
